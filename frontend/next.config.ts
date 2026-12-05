@@ -12,21 +12,75 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    externalDir: true,
+  },
   outputFileTracingRoot: path.join(__dirname, '../'),
+  serverExternalPackages: [
+    'mongoose',
+    'bcryptjs',
+    'multer',
+    'nodemailer',
+    'cloudinary',
+    'helmet',
+    'express-rate-limit',
+    'express',
+  ],
+  webpack: (config, { isServer }) => {
+    config.resolve.extensionAlias = {
+      ...(config.resolve.extensionAlias || {}),
+      '.js': ['.ts', '.tsx', '.js'],
+    };
+    if (isServer) {
+      const serverDeps = [
+        'mongoose',
+        'mongodb',
+        'bcryptjs',
+        'multer',
+        'nodemailer',
+        'cloudinary',
+        'helmet',
+        'express-rate-limit',
+        'express',
+        'jsonwebtoken',
+        'cookie-parser',
+        'cors',
+        'dotenv',
+        'zod',
+      ];
+      config.externals = [
+        ...(Array.isArray(config.externals) ? config.externals : [config.externals].filter(Boolean)),
+        ({ request }: { request?: string }, callback: (err?: Error | null, result?: string) => void) => {
+          if (request && serverDeps.some((d) => request === d || request.startsWith(`${d}/`))) {
+            return callback(null, `commonjs ${request}`);
+          }
+          callback();
+        },
+      ];
+    }
+    return config;
+  },
   async rewrites() {
     if (process.env.VERCEL && !process.env.BACKEND_ORIGIN) {
-      return [];
+      return [
+        {
+          source: '/uploads/:path*',
+          destination: '/api/uploads-file/:path*',
+        },
+      ];
     }
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${apiOrigin}/api/:path*`,
-      },
-      {
-        source: '/uploads/:path*',
-        destination: `${apiOrigin}/uploads/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: '/api/:path*',
+          destination: `${apiOrigin}/api/:path*`,
+        },
+        {
+          source: '/uploads/:path*',
+          destination: `${apiOrigin}/uploads/:path*`,
+        },
+      ],
+    };
   },
   async headers() {
     return [

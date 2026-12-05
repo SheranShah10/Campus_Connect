@@ -3,22 +3,9 @@
     "frontend": {
       "root": "frontend",
       "framework": "nextjs"
-    },
-    "backend": {
-      "root": "backend",
-      "framework": "express",
-      "entrypoint": "vercel-entry.cjs"
     }
   },
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": { "service": "backend" }
-    },
-    {
-      "source": "/uploads/:path*",
-      "destination": { "service": "backend" }
-    },
     {
       "source": "/(.*)",
       "destination": { "service": "frontend" }

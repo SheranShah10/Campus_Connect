@@ -61,7 +61,7 @@ function AcademicHelpContent() {
   });
 
   useEffect(() => {
-    const typeParam = searchParams.get('new');
+    const typeParam = searchParams?.get('new');
     if (typeParam) {
       const validType = ACADEMIC_RESOURCE_TYPES.includes(typeParam as AcademicResourceType)
         ? (typeParam as AcademicResourceType)

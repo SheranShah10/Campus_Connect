@@ -49,7 +49,7 @@ const NAV_ITEMS = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const router = useRouter();
   const { user, setUser, setSocketToken, logout } = useAuth();
   const { unreadMessages, unreadNotifications, connected } = useSocket();

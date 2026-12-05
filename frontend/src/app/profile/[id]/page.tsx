@@ -24,7 +24,8 @@ interface PublicProfile {
 }
 
 export default function PublicProfilePage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id || '';
   const router = useRouter();
   const { user } = useAuth();
   const [profile, setProfile] = useState<PublicProfile | null>(null);

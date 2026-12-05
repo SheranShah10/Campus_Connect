@@ -16,7 +16,7 @@ import type { ChatMessage, ConversationItem } from '@/lib/types';
 
 function MessagesContent() {
   const searchParams = useSearchParams();
-  const initialConvId = searchParams.get('conversation');
+  const initialConvId = searchParams?.get('conversation') ?? null;
   const { user } = useAuth();
   const { socket, refreshCounts } = useSocket();
   const { toast } = useToast();

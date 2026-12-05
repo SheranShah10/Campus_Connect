@@ -60,7 +60,7 @@ function LostFoundContent() {
   });
 
   useEffect(() => {
-    const newParam = searchParams.get('new');
+    const newParam = searchParams?.get('new');
     if (newParam === 'lost' || newParam === 'found') {
       setForm((f) => ({
         ...f,

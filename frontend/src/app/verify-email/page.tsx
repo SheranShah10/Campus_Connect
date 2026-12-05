@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 
 function VerifyEmailInner() {
   const params = useSearchParams();
-  const token = params.get('token') || '';
+  const token = params?.get('token') || '';
   const { refreshUser } = useAuth();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Verifying your university email...');

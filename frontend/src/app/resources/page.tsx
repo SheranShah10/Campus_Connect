@@ -34,7 +34,7 @@ function ResourcesContent() {
 
   const [resources, setResources] = useState<SharedResource[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams?.get('search') || '');
   const [resourceType, setResourceType] = useState('all');
   const [department, setDepartment] = useState('');
   const [sort, setSort] = useState<'newest' | 'popular'>('popular');
@@ -58,7 +58,7 @@ function ResourcesContent() {
   });
 
   useEffect(() => {
-    if (searchParams.get('new') === '1') {
+    if (searchParams?.get('new') === '1') {
       setForm((f) => ({
         ...f,
         department: user?.department || f.department,

@@ -98,18 +98,17 @@ export function createApp() {
   });
 
   // Serve locally uploaded media & academic documents safely
-  app.use(
-    '/uploads',
-    express.static(UPLOAD_DIR, {
-      setHeaders: (res, filePath) => {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        const ext = path.extname(filePath).toLowerCase();
-        if (['.pdf', '.docx', '.pptx'].includes(ext)) {
-          res.setHeader('Content-Disposition', 'inline');
-        }
-      },
-    })
-  );
+  const uploadStaticMiddleware = express.static(UPLOAD_DIR, {
+    setHeaders: (res, filePath) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      const ext = path.extname(filePath).toLowerCase();
+      if (['.pdf', '.docx', '.pptx'].includes(ext)) {
+        res.setHeader('Content-Disposition', 'inline');
+      }
+    },
+  });
+  app.use('/uploads', uploadStaticMiddleware);
+  app.use('/api/uploads-file', uploadStaticMiddleware);
 
   app.use('/api', generalApiLimiter);
 

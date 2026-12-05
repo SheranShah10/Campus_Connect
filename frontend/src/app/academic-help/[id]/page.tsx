@@ -30,7 +30,8 @@ import { formatFileSize, formatRelativeTime, formatShortDate } from '@/lib/utils
 import type { AcademicRequestItem, FileAttachment } from '@/lib/types';
 
 export default function AcademicDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id || '';
   const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();

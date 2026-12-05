@@ -29,7 +29,8 @@ import { formatShortDate } from '@/lib/utils';
 import type { LostFoundItem } from '@/lib/types';
 
 export default function LostFoundDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id || '';
   const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
