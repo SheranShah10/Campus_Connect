@@ -2,6 +2,7 @@
   "name": "campusconnect-backend",
   "version": "1.0.0",
   "private": true,
+  "main": "vercel-entry.cjs",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
