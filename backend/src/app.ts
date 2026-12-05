@@ -1,0 +1,112 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import path from 'path';
+import { env } from './config/env.js';
+import { generalApiLimiter } from './middleware/rateLimit.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { UPLOAD_DIR } from './utils/storage.js';
+
+import authRoutes from './routes/auth.routes.js';
+import usersRoutes from './routes/users.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
+import lostFoundRoutes from './routes/lostFound.routes.js';
+import academicRoutes from './routes/academic.routes.js';
+import resourcesRoutes from './routes/resources.routes.js';
+import communityRoutes from './routes/community.routes.js';
+import messagesRoutes from './routes/messages.routes.js';
+import notificationsRoutes from './routes/notifications.routes.js';
+import searchRoutes from './routes/search.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import docsRoutes from './routes/docs.routes.js';
+
+export function createApp() {
+  const app = express();
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    })
+  );
+
+  app.use(
+    cors({
+      origin: env.frontendUrl,
+      credentials: true,
+    })
+  );
+
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use(cookieParser());
+
+  // Basic NoSQL operator key sanitization on request body & query
+  app.use((req, _res, next) => {
+    const sanitizeObj = (obj: unknown): void => {
+      if (!obj || typeof obj !== 'object') return;
+      for (const key of Object.keys(obj as Record<string, unknown>)) {
+        if (key.startsWith('$') || key.includes('.')) {
+          delete (obj as Record<string, unknown>)[key];
+        } else {
+          sanitizeObj((obj as Record<string, unknown>)[key]);
+        }
+      }
+    };
+    sanitizeObj(req.body);
+    next();
+  });
+
+  // Serve locally uploaded media & academic documents safely
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, {
+      setHeaders: (res, filePath) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        const ext = path.extname(filePath).toLowerCase();
+        if (['.pdf', '.docx', '.pptx'].includes(ext)) {
+          res.setHeader('Content-Disposition', 'inline');
+        }
+      },
+    })
+  );
+
+  app.use('/api', generalApiLimiter);
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      success: true,
+      data: {
+        status: 'ok',
+        service: 'CampusConnect API',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  });
+
+  app.use('/api/docs', docsRoutes);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/users', usersRoutes);
+  app.use('/api/uploads', uploadRoutes);
+  app.use('/api/lost-found', lostFoundRoutes);
+  app.use('/api/academic-requests', academicRoutes);
+  app.use('/api/resources', resourcesRoutes);
+  app.use('/api/community', communityRoutes);
+  app.use('/api/messages', messagesRoutes);
+  app.use('/api/notifications', notificationsRoutes);
+  app.use('/api/search', searchRoutes);
+  app.use('/api/reports', reportsRoutes);
+  app.use('/api/admin', adminRoutes);
+
+  app.use((_req, res) => {
+    res.status(404).json({
+      success: false,
+      error: { code: 'NOT_FOUND', message: 'API route not found.' },
+    });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}
