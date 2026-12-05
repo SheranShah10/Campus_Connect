@@ -10,6 +10,7 @@
     "dev:web": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "start": "concurrently -n \"API,WEB\" -c \"indigo,cyan\" \"npm --prefix backend run start\" \"npm --prefix frontend run start\"",
+    "start:prod": "node server-prod.mjs",
     "seed": "npm --prefix backend run seed",
     "seed:reset": "npm --prefix backend run seed:reset",
     "test": "npm --prefix backend run test",

@@ -58,7 +58,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     refreshCounts();
 
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
+    const socketUrl =
+      process.env.NEXT_PUBLIC_SOCKET_URL ||
+      (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+        ? window.location.origin
+        : 'http://localhost:5000');
     const s = io(socketUrl, {
       withCredentials: true,
       auth: socketToken ? { token: socketToken } : undefined,
