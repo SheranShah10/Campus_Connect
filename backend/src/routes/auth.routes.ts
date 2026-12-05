@@ -196,9 +196,10 @@ router.post('/logout', (_req: Request, res: Response) => {
 });
 
 router.get('/me', requireAuth, (req: Request, res: Response) => {
+  const token = signAuthToken(req.user!);
   res.json({
     success: true,
-    data: { user: formatUserProfile(req.user!) },
+    data: { user: formatUserProfile(req.user!), token },
   });
 });
 

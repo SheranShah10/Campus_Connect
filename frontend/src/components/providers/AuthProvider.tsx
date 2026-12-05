@@ -23,10 +23,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const data = await apiRequest<{ user: UserProfile }>('/auth/me');
+      const data = await apiRequest<{ user: UserProfile; token?: string }>('/auth/me');
       setUser(data.user);
+      if (data.token) setSocketToken(data.token);
     } catch {
       setUser(null);
+      setSocketToken(null);
     } finally {
       setLoading(false);
     }
