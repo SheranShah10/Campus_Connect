@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
     'express',
   ],
   webpack: (config, { isServer }) => {
+    config.resolve.modules = [
+      path.join(__dirname, 'node_modules'),
+      'node_modules',
+    ];
     config.resolve.extensionAlias = {
       ...(config.resolve.extensionAlias || {}),
       '.js': ['.ts', '.tsx', '.js'],
