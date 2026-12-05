@@ -68,6 +68,40 @@ export function createApp() {
     })
   );
 
+  app.get('/api/health', async (_req, res) => {
+    let dbStatus = 'connected';
+    let dbError: string | null = null;
+    try {
+      await ensureDbReady();
+    } catch (err) {
+      dbStatus = 'error';
+      dbError = err instanceof Error ? err.message : 'Unknown DB error';
+    }
+
+    const rawUri = env.mongodbUri || '';
+    const match = rawUri.match(/^mongodb(?:\+srv)?:\/\/([^:]+):([^@]+)@([^/?]+)\/?([^?]*)/);
+    res.json({
+      success: dbStatus === 'connected',
+      data: {
+        status: dbStatus === 'connected' ? 'ok' : 'degraded',
+        dbStatus,
+        dbError,
+        uriCheck: match
+          ? {
+              user: match[1],
+              pwLen: match[2].length,
+              pwStartsWithC: match[2].startsWith('C'),
+              pwEndsWith6: match[2].endsWith('6'),
+              pwHasQuotesOrSpace: /[\s"']/.test(match[2]),
+              host: match[3],
+              dbName: match[4] || '(default)',
+            }
+          : { parsed: false, len: rawUri.length },
+        timestamp: new Date().toISOString(),
+      },
+    });
+  });
+
   app.use(async (_req, _res, next) => {
     try {
       await ensureDbReady();
@@ -111,17 +145,6 @@ export function createApp() {
   app.use('/api/uploads-file', uploadStaticMiddleware);
 
   app.use('/api', generalApiLimiter);
-
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      success: true,
-      data: {
-        status: 'ok',
-        service: 'CampusConnect API',
-        timestamp: new Date().toISOString(),
-      },
-    });
-  });
 
   app.use('/api/docs', docsRoutes);
   app.use('/api/auth', authRoutes);
