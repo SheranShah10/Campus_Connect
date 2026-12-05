@@ -19,7 +19,9 @@ export const ALLOWED_DOC_MIME = new Set([
   'image/webp',
 ]);
 
-export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+export const UPLOAD_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'campusconnect-uploads')
+  : path.resolve(process.cwd(), 'uploads');
 
 if (
   env.storageProvider === 'cloudinary' &&

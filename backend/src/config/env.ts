@@ -14,7 +14,9 @@ export const env = {
     'campusconnect-fallback-dev-secret-replace-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieName: process.env.COOKIE_NAME || 'cc_token',
-  cookieSecure: process.env.COOKIE_SECURE === 'true',
+  cookieSecure:
+    process.env.COOKIE_SECURE === 'true' ||
+    (process.env.COOKIE_SECURE !== 'false' && Boolean(process.env.VERCEL)),
   allowStandardEduDomains: process.env.ALLOW_STANDARD_EDU_DOMAINS !== 'false',
   storageProvider: (process.env.STORAGE_PROVIDER || 'local') as 'local' | 'cloudinary',
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',

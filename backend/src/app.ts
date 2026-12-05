@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { env } from './config/env.js';
+import { connectDB } from './config/db.js';
+import { ensureSeedData } from './seed/seed.js';
 import { generalApiLimiter } from './middleware/rateLimit.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOAD_DIR } from './utils/storage.js';
@@ -22,9 +24,31 @@ import reportsRoutes from './routes/reports.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import docsRoutes from './routes/docs.routes.js';
 
+let dbInitPromise: Promise<void> | null = null;
+
+async function ensureDbReady(): Promise<void> {
+  if (process.env.VITEST) return;
+  if (!dbInitPromise) {
+    dbInitPromise = connectDB()
+      .then(() => ensureSeedData(false))
+      .catch((err) => {
+        dbInitPromise = null;
+        throw err;
+      });
+  }
+  await dbInitPromise;
+}
+
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
+
+  const allowedOrigins = new Set<string>([env.frontendUrl]);
+  if (process.env.VERCEL_URL) allowedOrigins.add(`https://${process.env.VERCEL_URL}`);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  if (process.env.RENDER_EXTERNAL_URL) allowedOrigins.add(process.env.RENDER_EXTERNAL_URL);
 
   app.use(
     helmet({
@@ -34,10 +58,24 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.frontendUrl,
+      origin: (origin, cb) => {
+        if (!origin || allowedOrigins.has(origin) || origin.endsWith('.vercel.app')) {
+          return cb(null, true);
+        }
+        return cb(null, false);
+      },
       credentials: true,
     })
   );
+
+  app.use(async (_req, _res, next) => {
+    try {
+      await ensureDbReady();
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));

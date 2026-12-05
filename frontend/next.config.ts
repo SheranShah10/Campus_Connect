@@ -14,6 +14,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../'),
   async rewrites() {
+    if (process.env.VERCEL && !process.env.BACKEND_ORIGIN) {
+      return [];
+    }
     return [
       {
         source: '/api/:path*',

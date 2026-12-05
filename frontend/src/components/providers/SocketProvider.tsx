@@ -58,8 +58,17 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     refreshCounts();
 
+    const isVercelHost =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+    const explicitSocketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+
+    if (isVercelHost && !explicitSocketUrl) {
+      const interval = setInterval(refreshCounts, 8000);
+      return () => clearInterval(interval);
+    }
+
     const socketUrl =
-      process.env.NEXT_PUBLIC_SOCKET_URL ||
+      explicitSocketUrl ||
       (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
         ? window.location.origin
         : 'http://localhost:5000');
